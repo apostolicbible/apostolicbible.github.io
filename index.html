@@ -24,7 +24,7 @@
 
 [aria-label="Reading language"]{flex-wrap:wrap}
 
-.txt-downloads{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:0 0 1rem}.txt-downloads .button{font-size:.86rem;min-height:36px}.txt-downloads .txt-label{font-size:.9rem;color:var(--muted);margin-right:.2rem}
+.txt-downloads{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;padding:0 0 1rem}.txt-downloads .button{font-size:.86rem;min-height:36px}.txt-downloads .txt-label{font-size:.92rem;color:var(--ink);font-weight:600;flex-basis:100%}.txt-downloads{border:1px solid var(--line-strong);border-radius:9px;padding:.65rem .75rem;margin-bottom:1rem}.txt-downloads .button{white-space:normal;min-height:40px}
 
 .study-tool-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-bottom:1rem}
 .study-tool-controls label{display:flex;flex-direction:column;gap:.3rem;min-width:0}
@@ -48,7 +48,7 @@
 .study-section-mode{margin:0 0 1rem}
 @media(max-width:700px){.study-columns{grid-template-columns:1fr}.study-tool-controls .button{flex:0 1 auto}.study-row{gap:.4rem}.app-nav button{font-size:1rem;padding:8px 12px;min-height:38px}}
 </style>
-<meta name="description" content="The Apostolic Bible Study: complete Greek, English, and Mexican Spanish offline reader. Public domain.">
+<meta name="apostolic-build" content="2026-12-21-2020"><meta name="description" content="The Apostolic Bible Study: complete Greek, English, and Mexican Spanish offline reader. Public domain.">
 </head>
 <body>
 <a href="#reader-main" class="skip">Skip to content</a>
@@ -74,7 +74,7 @@
 <div id="shell" class="shell" hidden>
  <button id="rail-backdrop" class="backdrop" type="button" aria-label="Close navigation" hidden></button>
  <aside class="rail" id="rail" aria-label="Library and navigation">
-  <div class="brand"><div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div><div><strong>Apostolic Bible Study</strong><small>Father Michael’s translation</small></div><button id="menu-close" class="button icon-only menu-close" type="button" aria-label="Close navigation"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <div class="brand"><div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></div><div><strong>Apostolic Bible Study</strong><small>Father Michael’s translation</small><small id="standalone-build">Updated December 21, 2026</small></div><button id="menu-close" class="button icon-only menu-close" type="button" aria-label="Close navigation"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
   <nav class="app-nav" aria-label="Study sections">
    <button type="button" data-view="read"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg>Read</button>
    <button type="button" data-view="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>Search</button>
@@ -102,11 +102,11 @@
    <p id="jump-message" class="error" role="status" hidden></p>
    <header class="page-title"><h1 id="passage-title"></h1><p>The Apostolic Bible <span aria-hidden="true">·</span> <span id="passage-count"></span></p></header>
    <nav class="txt-downloads" aria-label="Plain text downloads">
-    <span class="txt-label">Download TXT:</span>
-    <button class="button" type="button" data-download-txt="chapter">Chapter</button>
-    <button class="button" type="button" data-download-txt="book">Whole book</button>
-    <button class="button" type="button" data-download-txt="bible">Whole Bible</button>
-    <button class="button" type="button" data-download-txt="selection" id="download-selection" hidden>Selected verses</button>
+    <span class="txt-label">Plain text downloads</span>
+    <button class="button" type="button" data-download-txt="chapter">Download chapter TXT</button>
+    <button class="button" type="button" data-download-txt="book">Download whole book TXT</button>
+    <button class="button" type="button" data-download-txt="bible">Download whole Bible TXT</button>
+    <button class="button" type="button" data-download-txt="selection" id="download-selection" hidden>Download selected verses TXT</button>
    </nav>
    <div class="study-tool-controls" aria-label="Study shortcuts">
     <button class="button" type="button" id="random-verse">Random verse</button>
@@ -137,6 +137,7 @@
     <button class="button primary" type="button" id="lect-today">Today</button>
     <label>Text <select id="lect-mode"><option value="en">English</option><option value="parallel">Greek &amp; English</option><option value="el">Greek</option><option value="es" lang="es-MX">Español</option></select></label>
     <button class="button" type="button" id="lect-download">Download day TXT</button>
+    <button class="button" type="button" id="lect-download-all">Download whole lectionary TXT</button>
    </div>
    <p id="lect-status" role="status" class="statusline"></p><div id="lect-readings"></div>
   </section>
@@ -478,6 +479,7 @@ function wire(){
  $('lect-date').onchange=renderLectionary;
  $('lect-mode').onchange=e=>applyStudyMode(e.target.value);
  $('lect-download').onclick=()=>{const date=$('lect-date').value,groups=lectionaryGroups(date);if(groups.length)downloadStudy(studyGroupText(groups,prefs.mode),'lectionary-'+date+'-'+modeFile(prefs.mode)+'.txt')};
+ $('lect-download-all').onclick=()=>{const mode=prefs.mode, text=[...lectionary.keys()].sort().map(day=>day+'\n'+studyGroupText(lectionaryGroups('2001-'+day),mode)).join('\n');downloadStudy(text,'lectionary-full-'+modeFile(mode)+'.txt')};
  $('compare-current').onclick=()=>{const ids=[...selection],book=books[context.b];$('compare-left').value=book.name+' '+context.c+(ids.length?':'+verses[ids[0]].verse+(ids.length>1?'–'+verses[ids[ids.length-1]].verse:''):'');changeView('compare');$('compare-right').focus()};
  $('compare-form').onsubmit=e=>{e.preventDefault();renderComparison()};
  $('compare-swap').onclick=()=>{const a=$('compare-left').value;$('compare-left').value=$('compare-right').value;$('compare-right').value=a;renderComparison()};
